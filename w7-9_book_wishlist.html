@@ -130,7 +130,7 @@ const savedBooks = JSON.parse(
     try {
       const storedBooks = JSON.parse(localStorage.getItem("savedBooks") || "[]");
       savedBooks = Array.isArray(storedBooks)
-        ? storedBooks.filter(book => book && typeof book === "object" && book.key)
+        ? storedBooks.filter((book) => book && typeof book === "object" && book.key)
         : [];
     } catch (error) {
       savedBooks = [];
@@ -153,7 +153,7 @@ const savedBooks = JSON.parse(
         const apiURL =
           "https://openlibrary.org/search.json?q=" +
           encodeURIComponent(searchText) +
-          "&fields=key,title,author_name,first_publish_year,cover_i&limit=12";
+          "&fields=key,title,author_name,first_publish_year,cover_i&limit=15";
 
         const response = await fetch(apiURL);
 
@@ -206,7 +206,7 @@ const savedBooks = JSON.parse(
         const author = document.createElement("p");
         author.className = "mt-2 text-sm text-slate-600";
         author.textContent = "Author: " +
-          (book.author_name ? book.author_name.slice(0, 2).join(", ") : "Unknown");
+          (book.author_name ? book.author_name : "Unknown");
 
         const year = document.createElement("p");
         year.className = "mt-1 text-sm text-slate-600";
@@ -221,7 +221,7 @@ const savedBooks = JSON.parse(
         link.textContent = "View on Open Library";
 
         const saveButton = document.createElement("button");
-        const alreadySaved = savedBooks.some(savedBook => savedBook.key === book.key);
+        const alreadySaved = savedBooks.some((savedBook) => savedBook.key === book.key);
         saveButton.className = alreadySaved
           ? "mt-4 rounded-lg bg-slate-600 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700"
           : "mt-4 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700";
