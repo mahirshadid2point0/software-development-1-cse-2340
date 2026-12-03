@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The app uses one collection only: notes.
+    match /notes/{noteId} {
+
+      // Require an authenticated institutional account.
+      function isInstitutionalUser() {
+        return request.auth != null
+          && request.auth.token.email_verified == true
+          && request.auth.token.email.matches('.*@([A-Za-z0-9-]+\\.)*ac\\.bd$');
+      }
+
+      // A user can read or delete only their own notes.
+      allow read, delete: if isInstitutionalUser()
+                          && resource.data.userId == request.auth.uid;
+
+      // A user can create notes only under their own UID.
+      allow create: if isInstitutionalUser()
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.keys().hasOnly([
+                      'title', 'content', 'userId', 'createdAt'
+                    ])
+                    && request.resource.data.title is string
+                    && request.resource.data.content is string
+                    && request.resource.data.createdAt is timestamp;
+
+      // A user can update their own note without changing its owner.
+      allow update: if isInstitutionalUser()
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.keys().hasOnly([
+                      'title', 'content', 'userId', 'createdAt'
+                    ])
+                    && request.resource.data.title is string
+                    && request.resource.data.content is string;
+    }
+  }
+}
